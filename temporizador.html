@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cronômetro Academia</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: url("sua_imagem.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      text-shadow: 2px 2px 5px black;
+    }
+    #timer {
+      font-size: 4em;
+      margin: 20px 0;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    button {
+      padding: 15px 25px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 10px;
+      background: #1db954;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0px 0px 10px black;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #14833b;
+    }
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div id="timer">00:00:00.000</div>
+  <div class="buttons">
+    <button onclick="startTimer(30)">30s</button>
+    <button onclick="startTimer(60)">1min</button>
+    <button onclick="startTimer(120)">2min</button>
+    <button onclick="startTimer()">▶ Iniciar</button>
+    <button onclick="pauseTimer()">⏸ Pausar</button>
+    <button onclick="resetTimer()">⏹ Reset</button>
+  </div>
+
+  <audio id="alarm-sound">
+    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg">
+  </audio>
+
+  <script>
+    let cronometro;
+    let timerDisplay = document.getElementById("timer");
+    let startTime;
+    let elapsed = 0;
+    let paused = false;
+    let limit = null; // tempo limite em ms
+
+    function startTimer(seconds) {
+      clearInterval(cronometro);
+      limit = seconds ? seconds * 1000 : null;
+      startTime = Date.now() - elapsed;
+
+      cronometro = setInterval(() => {
+        if (!paused) {
+          elapsed = Date.now() - startTime;
+
+          // Se tiver limite, checa
+          if (limit && elapsed >= limit) {
+            clearInterval(cronometro);
+            document.getElementById("alarm-sound").play();
+          }
+
+          displayTime(elapsed);
+        }
+      }, 50);
+    }
+
+    function displayTime(ms) {
+      let totalSeconds = Math.floor(ms / 1000);
+      let hours = Math.floor(totalSeconds / 3600);
+      let minutes = Math.floor((totalSeconds % 3600) / 60);
+      let seconds = totalSeconds % 60;
+      let milliseconds = ms % 1000;
+
+      let display = 
+        `${hours.toString().padStart(2, '0')}:` +
+        `${minutes.toString().padStart(2, '0')}:` +
+        `${seconds.toString().padStart(2, '0')}.` +
+        `${milliseconds.toString().padStart(3, '0')}`;
+
+      timerDisplay.textContent = display;
+    }
+
+    function pauseTimer() {
+      paused = !paused;
+      if (paused) {
+        clearInterval(cronometro);
+      } else {
+        startTimer(limit ? limit / 1000 : null);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(cronometro);
+      elapsed = 0;
+      paused = false;
+      timerDisplay.textContent = "00:00:00.000";
+    }
+  </script>
+</body>
+</html>
